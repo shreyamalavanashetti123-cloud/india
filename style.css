@@ -907,6 +907,122 @@ header.scrolled {
   box-shadow: 0 8px 20px rgba(5, 150, 105, 0.3);
 }
 
+/* Modal Map & Weather Grid */
+.modal-map-weather-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 24px;
+  margin-top: 24px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 24px;
+}
+
+.weather-card {
+  background: var(--bg-light);
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.weather-card h4, .map-card h4 {
+  font-size: 1rem;
+  color: var(--primary);
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.weather-content-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.weather-temp-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.weather-icon-large {
+  font-size: 2.2rem;
+  color: var(--accent);
+  width: 50px;
+  display: flex;
+  justify-content: center;
+}
+
+.weather-temp-num {
+  font-family: var(--font-headings);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.weather-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.weather-detail-item {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed #e2e8f0;
+  padding-bottom: 4px;
+  font-size: 0.85rem;
+}
+
+.weather-detail-item span {
+  color: var(--text-muted);
+}
+
+.weather-detail-item p {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.weather-tip-box {
+  background-color: rgba(37, 99, 235, 0.05);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: var(--primary-light);
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  line-height: 1.4;
+}
+
+.weather-tip-box i {
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.map-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#modal-map-container {
+  height: 200px;
+  border-radius: var(--radius-md);
+  border: 1px solid #e2e8f0;
+  z-index: 1; /* Keep leaflet controls from going over modal buttons */
+}
+
+/* Leaflet specific layout tweaks to match design */
+.leaflet-container {
+  font-family: var(--font-body) !important;
+}
+
 /* Packages Section */
 .packages-grid {
   display: grid;
@@ -2435,5 +2551,9 @@ footer {
   }
   .footer-bottom-links {
     justify-content: center;
+  }
+  .modal-map-weather-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
 }

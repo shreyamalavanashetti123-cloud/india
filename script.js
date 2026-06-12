@@ -89,7 +89,9 @@ document.addEventListener('DOMContentLoaded', () => {
       time: "Oct - Mar",
       activity: "Easy Sightseeing",
       desc: "Experience the royal heritage of the Kingdom of Mysore. Visit the historic Amba Vilas Palace (Mysore Palace), which glows magnificently with over 97,000 bulbs in the evening. Explore Chamundi Hills, Brindavan Gardens, and the bustling spice-scented Devaraja Market.",
-      highlights: ["VIP Palace Entry & Audio Guide", "Spectacular Brindavan Garden Light Show", "Sightseeing at Chamundi Hill Temple", "Traditional royal welcome and meals"]
+      highlights: ["VIP Palace Entry & Audio Guide", "Spectacular Brindavan Garden Light Show", "Sightseeing at Chamundi Hill Temple", "Traditional royal welcome and meals"],
+      lat: 12.3052,
+      lon: 76.6552
     },
     coorg: {
       title: "Coorg Hills",
@@ -100,7 +102,9 @@ document.addEventListener('DOMContentLoaded', () => {
       time: "Nov - May",
       activity: "Moderate Trekking",
       desc: "Immerse yourself in India's coffee cup. Coorg offers stunning vistas of green misty hills, sprawling estate walks, and beautiful waterfalls like Abbey Falls. Tour historic Madikeri Fort, visit the Golden Temple Buddhist Monastery, and enjoy local Kodava cuisine.",
-      highlights: ["Interactive Coffee Estate Tour & Tasting", "Abbey Falls & Raja's Seat Sightseeing", "Bylakuppe Golden Temple visit", "Organic spice shopping guidance"]
+      highlights: ["Interactive Coffee Estate Tour & Tasting", "Abbey Falls & Raja's Seat Sightseeing", "Bylakuppe Golden Temple visit", "Organic spice shopping guidance"],
+      lat: 12.4244,
+      lon: 75.7382
     },
     hampi: {
       title: "Hampi Ruins",
@@ -111,7 +115,9 @@ document.addEventListener('DOMContentLoaded', () => {
       time: "Oct - Feb",
       activity: "Biking / Sightseeing",
       desc: "Step back in time to the golden age of the Vijayanagara Empire. Wander among the surreal bouldered landscapes, ancient temples, royal bath houses, and the iconic stone chariot of Vittala Temple. Cross the Tungabhadra River on a traditional coracle boat.",
-      highlights: ["Certified Historian-guided Monument Tour", "Coracle boat ride on Tungabhadra River", "Sunrise trek at Matanga Hill", "Traditional Karnataka organic meals"]
+      highlights: ["Certified Historian-guided Monument Tour", "Coracle boat ride on Tungabhadra River", "Sunrise trek at Matanga Hill", "Traditional Karnataka organic meals"],
+      lat: 15.3350,
+      lon: 76.4600
     },
     goa: {
       title: "Goa Beaches",
@@ -122,7 +128,9 @@ document.addEventListener('DOMContentLoaded', () => {
       time: "Nov - Feb",
       activity: "Water Sports",
       desc: "Savor the absolute perfect holiday vibes on Goa's scenic shores. Relax on white sand beaches, visit historic Portuguese forts (Aguada and Chapora), try thrill sports like parasailing, and explore colonial churches in Old Goa.",
-      highlights: ["Complimentary Jet Ski / Parasailing ride", "Sunset catamaran cruise with drinks", "Old Goa Heritage Churches guided trip", "Beachside shack dinner discount"]
+      highlights: ["Complimentary Jet Ski / Parasailing ride", "Sunset catamaran cruise with drinks", "Old Goa Heritage Churches guided trip", "Beachside shack dinner discount"],
+      lat: 15.4909,
+      lon: 73.8278
     },
     kerala: {
       title: "Kerala Backwaters",
@@ -133,7 +141,9 @@ document.addEventListener('DOMContentLoaded', () => {
       time: "Sep - Mar",
       activity: "Easy Relaxing",
       desc: "Discover 'God's Own Country' in the most tranquil way possible. Relax on a private wooden houseboat floating down Vembanad Lake in Kumarakom and Alleppey. Witness Chinese fishing nets, lush coconut groves, and learn traditional Ayurvedic treatments.",
-      highlights: ["Overnight Luxury Houseboat stay", "Ayurvedic wellness therapy session", "Traditional Sadhya feast on banana leaf", "Cochin Fort & Spice Market guided tour"]
+      highlights: ["Overnight Luxury Houseboat stay", "Ayurvedic wellness therapy session", "Traditional Sadhya feast on banana leaf", "Cochin Fort & Spice Market guided tour"],
+      lat: 9.4981,
+      lon: 76.3388
     },
     manali: {
       title: "Manali Valley",
@@ -144,7 +154,9 @@ document.addEventListener('DOMContentLoaded', () => {
       time: "Oct - Jun",
       activity: "High Adventure",
       desc: "The ultimate Himalayan paradise. Manali is a gateway to snowy mountain passes, apple orchards, and roaring river rapids. Experience Solang Valley adventures, visit historic Hadimba Temple, and travel through the state-of-the-art Atal Tunnel.",
-      highlights: ["Atal Tunnel & Solang Valley day tour", "River Rafting & Snow activities guide", "Scenic bonfire night with live music", "Cozy wooden cottage stays with views"]
+      highlights: ["Atal Tunnel & Solang Valley day tour", "River Rafting & Snow activities guide", "Scenic bonfire night with live music", "Cozy wooden cottage stays with views"],
+      lat: 32.2396,
+      lon: 77.1887
     }
   };
 
@@ -162,6 +174,124 @@ document.addEventListener('DOMContentLoaded', () => {
   const modalBookBtn = document.getElementById('modal-book-now');
   
   let currentModalDestKey = '';
+  let detailMap = null;
+  let detailMarker = null;
+
+  // Initialize Interactive Map using Leaflet
+  const initDetailMap = (lat, lon, title) => {
+    if (detailMap) {
+      detailMap.setView([lat, lon], 12);
+      if (detailMarker) {
+        detailMarker.setLatLng([lat, lon]);
+        detailMarker.bindPopup(`<b>${title}</b>`).openPopup();
+      }
+    } else {
+      detailMap = L.map('modal-map-container', {
+        center: [lat, lon],
+        zoom: 12,
+        zoomControl: false
+      });
+      L.control.zoom({ position: 'bottomright' }).addTo(detailMap);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(detailMap);
+      detailMarker = L.marker([lat, lon]).addTo(detailMap);
+      detailMarker.bindPopup(`<b>${title}</b>`).openPopup();
+    }
+    // Refresh leaflet sizing after layout animation completes
+    setTimeout(() => {
+      detailMap.invalidateSize();
+    }, 400);
+  };
+
+  // Weather conditions code mapping
+  const getWeatherDetails = (code, temp) => {
+    let icon = 'fa-solid fa-sun';
+    let condition = 'Sunny';
+    let tip = 'Ideal sightseeing conditions. Wear sunglasses, a light shirt, and keep hydrated!';
+
+    if (code === 0) {
+      icon = 'fa-solid fa-sun';
+      condition = 'Clear Sky';
+      tip = 'Enjoy beautiful clear skies! Great day for outdoor sights and landscape photography.';
+    } else if (code >= 1 && code <= 3) {
+      icon = 'fa-solid fa-cloud-sun';
+      condition = 'Partly Cloudy';
+      tip = 'Pleasant weather. Ideal for walking around historical spots and sightseeing.';
+    } else if (code >= 45 && code <= 48) {
+      icon = 'fa-solid fa-smog';
+      condition = 'Foggy / Misty';
+      tip = 'Misty views expected. Bring a light layer and be careful on hiking trails.';
+    } else if (code >= 51 && code <= 67) {
+      icon = 'fa-solid fa-cloud-rain';
+      condition = 'Rainy Drizzle';
+      tip = 'Light showers expected. Carry a rain jacket or umbrella during your explorations.';
+    } else if (code >= 71 && code <= 77) {
+      icon = 'fa-solid fa-snowflake';
+      condition = 'Snow Showers';
+      tip = 'Snowy conditions! Bundle up in thermal innerwear, thick socks, and warm gloves.';
+    } else if (code >= 80 && code <= 82) {
+      icon = 'fa-solid fa-cloud-showers-heavy';
+      condition = 'Heavy Showers';
+      tip = 'Strong rain. We advise planning indoor museum visits or cozy cafe stays today.';
+    } else if (code >= 95) {
+      icon = 'fa-solid fa-cloud-bolt';
+      condition = 'Thunderstorm';
+      tip = 'Severe weather alert. Avoid water areas or outdoor trails; stay safe indoors.';
+    }
+
+    if (temp < 12 && code < 71) {
+      tip = 'Cool mountain temperatures. Layer up in woolens and grab a hot local beverage!';
+    } else if (temp > 35) {
+      tip = 'Intense heat warning. Limit outdoor walks between 12 PM - 3 PM and drink lots of water.';
+    }
+
+    return { icon, condition, tip };
+  };
+
+  // Fetch live weather data from Open-Meteo
+  const fetchWeather = async (lat, lon) => {
+    const weatherIcon = document.getElementById('modal-weather-icon');
+    const weatherTemp = document.getElementById('modal-weather-temp');
+    const weatherCond = document.getElementById('modal-weather-cond');
+    const weatherWind = document.getElementById('modal-weather-wind');
+    const weatherTip = document.getElementById('modal-weather-tip');
+
+    if (!weatherIcon || !weatherTemp || !weatherCond || !weatherWind || !weatherTip) return;
+
+    weatherIcon.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+    weatherTemp.textContent = '--°C';
+    weatherCond.textContent = 'Loading...';
+    weatherWind.textContent = '-- km/h';
+    weatherTip.innerHTML = `<i class="fa-solid fa-lightbulb"></i> Loading weather tips...`;
+
+    try {
+      const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+      if (!response.ok) throw new Error('Failed to retrieve forecast');
+      
+      const data = await response.json();
+      const current = data.current_weather;
+      
+      const temp = Math.round(current.temperature);
+      const wind = current.windspeed;
+      const code = current.weathercode;
+
+      const mapping = getWeatherDetails(code, temp);
+
+      weatherIcon.innerHTML = `<i class="${mapping.icon}"></i>`;
+      weatherTemp.textContent = `${temp}°C`;
+      weatherCond.textContent = mapping.condition;
+      weatherWind.textContent = `${wind} km/h`;
+      weatherTip.innerHTML = `<i class="fa-solid fa-lightbulb"></i> <b>Travel Tip:</b> ${mapping.tip}`;
+    } catch (err) {
+      console.error(err);
+      weatherIcon.innerHTML = `<i class="fa-solid fa-cloud-question"></i>`;
+      weatherTemp.textContent = '--';
+      weatherCond.textContent = 'Error';
+      weatherWind.textContent = '--';
+      weatherTip.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Could not contact weather desk. Try again later.`;
+    }
+  };
 
   // Attach click events to "View Details" buttons
   document.querySelectorAll('.view-details-btn').forEach(btn => {
@@ -192,6 +322,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // Show Modal
         detailsModal.classList.add('active');
         document.body.style.overflow = 'hidden'; // Lock background scroll
+
+        // Load interactive map & live weather
+        initDetailMap(data.lat, data.lon, data.title);
+        fetchWeather(data.lat, data.lon);
       }
     });
   });
